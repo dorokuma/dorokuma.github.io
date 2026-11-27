@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+set -euo pipefail
+curl -fsSL https://github.com/dorokuma/herdr-magpie/releases/latest/download/install.sh | bash
