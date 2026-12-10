@@ -1,93 +1,56 @@
 # dorokuma.github.io
 
-Static GitHub Pages gateway for [`dorokuma`](https://github.com/dorokuma), providing the root profile redirect and stable, version-agnostic bootstrap installer endpoints for [herdr-magpie](https://github.com/dorokuma/herdr-magpie) and [Loupe](https://github.com/dorokuma/loupe).
+Static GitHub Pages site for [`dorokuma`](https://github.com/dorokuma), serving the root GitHub profile redirect and permanent `releases/latest` installer short links for [herdr-magpie](https://github.com/dorokuma/herdr-magpie) and [Loupe](https://github.com/dorokuma/loupe).
 
-[Routes](#endpoint-routes) · [Usage](#usage) · [Repository Layout](#repository-layout) · [Maintenance Constraints](#maintenance-constraints)
+[Routes](#short-link-routes) · [Usage](#usage) · [Maintenance](#maintenance)
 
 English · [简体中文](README.zh-CN.md)
 
-## Endpoint Routes
+## Short-Link Routes
 
-Every installer endpoint resolves the upstream repository's `releases/latest` asset dynamically so install commands stay permanent across releases without pinning version numbers:
+Each installer path forwards to the target project's `releases/latest` script on GitHub so install commands stay unchanged across releases:
 
-| Path | Target Environment | Upstream Target |
+| Path | Environment | Target |
 | --- | --- | --- |
-| `/` (`index.html`) | Web Browser | Redirects (`meta http-equiv="refresh"` + canonical link) to `https://github.com/dorokuma` |
-| `/hm` | macOS & Linux (`bash`) | `https://github.com/dorokuma/herdr-magpie/releases/latest/download/install.sh` |
+| `/` (`index.html`) | Browser | Redirects to `https://github.com/dorokuma` |
+| `/hm` | macOS / Linux (`bash`) | `https://github.com/dorokuma/herdr-magpie/releases/latest/download/install.sh` |
 | `/hm.ps1` | Windows (`PowerShell`) | `https://github.com/dorokuma/herdr-magpie/releases/latest/download/install.ps1` |
-| `/loupe` | macOS & Linux (`bash`) | `https://github.com/dorokuma/loupe/releases/latest/download/install.sh` |
+| `/loupe` | macOS / Linux (`bash`) | `https://github.com/dorokuma/loupe/releases/latest/download/install.sh` |
 | `/loupe.ps1` | Windows (`PowerShell`) | `https://github.com/dorokuma/loupe/releases/latest/download/install.ps1` |
 
-`.nojekyll` disables GitHub Pages Jekyll builds so extensionless POSIX bootstrap scripts (`hm` and `loupe`) are served verbatim as static files.
+`.nojekyll` disables Jekyll builds so extensionless scripts (`hm` and `loupe`) are served verbatim as plain text.
 
 ## Usage
 
-### Install `herdr-magpie`
-
-**macOS / Linux**:
+**Install `herdr-magpie`**:
 
 ```bash
-curl -fsSL https://dorokuma.github.io/hm | bash
+curl -fsSL https://dorokuma.github.io/hm | bash         # macOS / Linux
 ```
-
-**Windows** (native Windows PowerShell):
 
 ```powershell
-irm https://dorokuma.github.io/hm.ps1 | iex
+irm https://dorokuma.github.io/hm.ps1 | iex             # Windows PowerShell
 ```
 
-### Install `Loupe`
-
-**macOS / Linux**:
+**Install `Loupe`**:
 
 ```bash
-curl -fsSL https://dorokuma.github.io/loupe | bash
+curl -fsSL https://dorokuma.github.io/loupe | bash      # macOS / Linux
 ```
-
-**Windows** (native Windows PowerShell):
 
 ```powershell
-irm https://dorokuma.github.io/loupe.ps1 | iex
+irm https://dorokuma.github.io/loupe.ps1 | iex          # Windows PowerShell
 ```
 
-To uninstall `Loupe` on Windows via the PowerShell bootstrap endpoint:
-
-```powershell
-$env:LOUPE_UNINSTALL=1; irm https://dorokuma.github.io/loupe.ps1 | iex
-```
-
-### Inspect Bootstrap Scripts Before Running
-
-Each bootstrap script is a 2-to-3-line plain-text forwarder that you can inspect directly before piping to a shell:
+Each endpoint is a 2-to-3-line plain-text forwarder that you can inspect before piping to a shell:
 
 ```bash
 curl -fsSL https://dorokuma.github.io/hm
 curl -fsSL https://dorokuma.github.io/loupe
 ```
 
-## Repository Layout
+## Maintenance
 
-```text
-dorokuma.github.io/
-├── .nojekyll        # Disables Jekyll processing for extensionless scripts
-├── index.html       # Root HTML redirect to https://github.com/dorokuma
-├── hm               # POSIX bash bootstrap forwarder for dorokuma/herdr-magpie
-├── hm.ps1           # PowerShell bootstrap forwarder for dorokuma/herdr-magpie
-├── loupe            # POSIX bash bootstrap forwarder for dorokuma/loupe
-├── loupe.ps1        # PowerShell bootstrap forwarder for dorokuma/loupe
-├── AGENTS.md        # Repository maintenance rules and verification checks
-├── README.md        # English documentation
-└── README.zh-CN.md  # Simplified Chinese documentation
-```
-
-## Maintenance Constraints
-
-1. **Always target `releases/latest`**: Bootstrap scripts and documentation must point exclusively to `releases/latest/download/install.sh` or `releases/latest/download/install.ps1`. Never hardcode specific release version tags.
-2. **Preserve minimal hand-off templates**: Keep POSIX scripts under `set -euo pipefail` and PowerShell scripts under `$ErrorActionPreference = 'Stop'`. Note that `herdr-magpie`'s post-publish verification suite (`tests/live/published.test.mjs`) audits `/hm` and `/hm.ps1` byte-for-byte against the minimal single-hop redirect template.
-3. **Syntax & hygiene verification**: Validate POSIX forwarders after any edit with:
-
-```bash
-bash -n hm && bash -n loupe
-```
-
-4. **Static-site safety**: Keep `.nojekyll` present at the repository root, and never commit credentials, tokens, private endpoints, or `*.bak*` backup files.
+- **Never hardcode release versions**: All scripts and docs must point to `releases/latest/download/install.sh` or `install.ps1`.
+- **Keep minimal single-hop templates**: Preserve `set -euo pipefail` in POSIX scripts and `$ErrorActionPreference = 'Stop'` in PowerShell scripts. `herdr-magpie`'s live verification (`tests/live/published.test.mjs`) checks `/hm` and `/hm.ps1` byte for line.
+- **Verify syntax & hygiene**: Run `bash -n hm && bash -n loupe` after script edits, keep `.nojekyll` at the root, and never commit secrets or `*.bak*` files.
